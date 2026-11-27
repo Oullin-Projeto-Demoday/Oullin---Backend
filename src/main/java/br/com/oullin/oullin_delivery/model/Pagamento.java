@@ -6,21 +6,22 @@ import lombok.NoArgsConstructor;
 import lombok.AllArgsConstructor;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
+import java.util.List;
 
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
 @Entity
 @Table(name = "Pagamento")
-
 public class Pagamento {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id_pagamento")
     private Long idPagamento;
 
     @Column(nullable = false)
-    private BigDecimal vaorPago;
+    private BigDecimal valorPago;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
@@ -39,11 +40,16 @@ public class Pagamento {
     @Column(length = 255)
     private String mensagemRetorno;
 
+    // Relação com o Usuário dono do pagamento
     @ManyToOne
-    @JoinColumn(name = "usuario_id", nullable = false)
-    private Usuario usuarioId;
+    @JoinColumn(name = "fk_Usuario_id_usuario", nullable = false)
+    private Usuario usuario;
 
-    public enum MetodoPagamento{
+    // Relação inversa com a tabela associativa de Restaurantes
+    @OneToMany(mappedBy = "pagamento", cascade = CascadeType.ALL)
+    private List<RestaurantesPagamento> restaurantesPagamentos;
+
+    public enum MetodoPagamento {
         PIX,
         CARTAO_CREDITO,
         CARTAO_DEBITO,
@@ -51,12 +57,11 @@ public class Pagamento {
         VOUCHER
     }
 
-    public enum StatusPagamento{
+    public enum StatusPagamento {
         PROCESSANDO,
         APROVADO,
         RECUSADO,
         ESTORNADO,
         CHARGEBACK
     }
-
 }

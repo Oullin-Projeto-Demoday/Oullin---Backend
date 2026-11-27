@@ -46,7 +46,7 @@ public class Pedido {
     private LocalDateTime entregaEm;
 
     @ManyToOne
-    @JoinColumn(name = "usuario_id", nullable = false)
+    @JoinColumn(name = "fk_Usuario_id_usuario", nullable = false)
     private Usuario usuarioId;
 
     @ManyToOne

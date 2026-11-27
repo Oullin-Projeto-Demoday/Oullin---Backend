@@ -28,6 +28,9 @@ public class Endereco {
     @Column(nullable = true, length = 255)
     private String logradouro;
 
+    @Column(nullable = false, length = 20)
+    private String numero;
+
     @Column(nullable = false, length = 8)
     private String cep;
 

@@ -48,7 +48,6 @@ public class RestaurantesPagamento {
             return Objects.equals(idRestaurante, that.idRestaurante) &&
                     Objects.equals(idPagamento, that.idPagamento);
         }
-
         @Override
         public int hashCode() {
             return Objects.hash(idRestaurante, idPagamento);

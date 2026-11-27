@@ -14,11 +14,11 @@ import java.util.List;
 @NoArgsConstructor
 @Entity
 @Table(name = "Restaurantes")
-
-
 public class Restaurantes {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id_restaurante")
     private Long idRestaurante;
 
     @Column(nullable = false, length = 14, unique = true)
@@ -49,8 +49,13 @@ public class Restaurantes {
     @Column(length = 200)
     private String marca;
 
+    // Relação com pedidos (já estava)
     @OneToMany(mappedBy = "restaurante", cascade = CascadeType.ALL)
     private List<Pedido> pedidos;
+
+    // FALTAVA ESTA: Relação inversa com a tabela associativa de Pagamentos
+    @OneToMany(mappedBy = "restaurante", cascade = CascadeType.ALL)
+    private List<RestaurantesPagamento> restaurantesPagamentos;
 
     public enum StatusOperacionais {
         ABERTO,

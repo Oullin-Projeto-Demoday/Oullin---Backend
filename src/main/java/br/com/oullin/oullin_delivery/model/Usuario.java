@@ -1,21 +1,22 @@
 package br.com.oullin.oullin_delivery.model;
 
 import jakarta.persistence.*;
-import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.AllArgsConstructor;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
 @Entity
 @Table(name = "Usuario")
-
 public class Usuario {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long idUsuario;
@@ -51,7 +52,15 @@ public class Usuario {
     @Column(nullable = false)
     private String senha;
 
-    enum ProvedorLogin{
+    @ManyToMany
+    @JoinTable(
+            name = "usuario_endereco",
+            joinColumns = @JoinColumn(name = "fk_Usuario_id_usuario"),     // FK que aponta para o usuári
+            inverseJoinColumns = @JoinColumn(name = "fk_Endereco_id_endereco") // FK que aponta para o endereço
+    )
+    private List<Endereco> enderecos = new ArrayList<>();
+
+    public enum ProvedorLogin {
         Local, Google, Facebook
     }
 }
