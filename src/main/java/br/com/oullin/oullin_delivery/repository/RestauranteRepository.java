@@ -19,14 +19,8 @@ public interface RestauranteRepository extends JpaRepository<Restaurantes, Long>
 
     List<Restaurantes> findByStatusOperacionais(Restaurantes.StatusOperacionais status);
     List<Restaurantes> findByEndereco_Cidade(String cidade);
-
-    @Query("SELECT p FROM Pratos p WHERE p NOT IN (" +
-            "  SELECT p2 FROM Pratos p2 " +
-            "  JOIN p2.ingredientes i " +
-            "  JOIN i.restricoesAlimentares ra " +
-            "  WHERE ra.nome = :valor" +
-            ")")
-    List<Pratos> buscarPratosSemRestricaoProibida(@Param("valor") String valor);
+    List<Restaurantes> findByEndereco_Estado(String estado);
+    List<Restaurantes> findByEndereco_Bairro(String bairro);
 
 
 }

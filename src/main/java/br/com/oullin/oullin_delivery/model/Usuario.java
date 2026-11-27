@@ -1,6 +1,7 @@
 package br.com.oullin.oullin_delivery.model;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.AllArgsConstructor;
@@ -37,8 +38,20 @@ public class Usuario {
     @Column(nullable = false, unique = true, length = 255)
     private String email;
 
+    @Column(name = "provider_id", unique = true, length = 100)
+    private String providerId;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "provedorLogin", nullable = false)
+    private ProvedorLogin provedorLogin = ProvedorLogin.Local;
+
     @Column(nullable = false)
     private LocalDateTime dataCadastroUsuario;
 
+    @Column(nullable = false)
+    private String senha;
 
+    enum ProvedorLogin{
+        Local, Google, Facebook
+    }
 }

@@ -31,4 +31,9 @@ public interface EnderecoRepository extends JpaRepository<Endereco, Long> {
     // 6. Consulta personalizada com @Query para buscar por Cidade (caso queira usar SQL/JPQL explícito)
     @Query("SELECT e FROM Endereco e WHERE e.cidade = :cidade")
     List<Endereco> buscarPorCidadeCustomizada(@Param("cidade") String cidade);
+
+    @Query("SELECT e FROM Endereco e WHERE e.estado = :estado")
+    List<Endereco> buscarPorEstadoCustomizada(@Param("estado") String estado);
+
+
 }

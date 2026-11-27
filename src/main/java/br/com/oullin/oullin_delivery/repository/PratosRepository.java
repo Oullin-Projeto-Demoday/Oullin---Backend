@@ -5,6 +5,7 @@ import br.com.oullin.oullin_delivery.model.Pratos;
 import org.springframework.data.domain.Example;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -13,6 +14,7 @@ import java.util.Optional;
 public interface PratosRepository extends JpaRepository<Pratos, Long> {
 
     Optional<Pratos> findByIdPrato(Long idPrato);
+
 
     @Query("SELECT p FROM Pratos p JOIN p.ingredientes i JOIN i.restricoesAlimentares ra WHERE ra.nome <> :valor")
     List<Pratos> filtroPratos(String valor);

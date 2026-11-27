@@ -49,6 +49,9 @@ public class Pedido {
     @JoinColumn(name = "usuario_id", nullable = false)
     private Usuario usuarioId;
 
+    @ManyToOne
+    @JoinColumn(name = "fk_restaurante", nullable = false)
+    private Restaurantes restaurante;
 
     public enum StatusPedido{
         CRIADO,

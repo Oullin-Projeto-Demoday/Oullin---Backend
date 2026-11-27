@@ -7,6 +7,7 @@ import lombok.AllArgsConstructor;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Data
 @AllArgsConstructor
@@ -47,6 +48,9 @@ public class Restaurantes {
 
     @Column(length = 200)
     private String marca;
+
+    @OneToMany(mappedBy = "restaurante", cascade = CascadeType.ALL)
+    private List<Pedido> pedidos;
 
     public enum StatusOperacionais {
         ABERTO,
