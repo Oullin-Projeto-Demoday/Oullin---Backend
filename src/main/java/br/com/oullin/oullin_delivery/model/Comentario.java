@@ -31,8 +31,19 @@ public class Comentario {
     @Column(name = "data_envio")
     private LocalDateTime dataEnvio;
 
+    @Column(nullable = false)
+    private Integer nota;
+
     @ManyToOne
     @JoinColumn(name = "fk_Usuario_id_usuario")
     private Usuario usuario;
+
+    @ManyToOne
+    @JoinColumn(name = "fk_Restaurantes_id_restaurante", nullable = false)
+    private Restaurantes restaurante;
+
+    @ManyToOne
+    @JoinColumn(name = "fk_Pedido_id_pedido", unique = true)
+    private Pedido pedido;
 
 }

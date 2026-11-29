@@ -13,7 +13,7 @@ import java.util.Objects;
 @NoArgsConstructor
 @Entity
 @Table(name = "Notificacao_Entregador")
-@IdClass(NotificacaoEntregador.NotificacaoEntregadorId.class)
+@IdClass(NotificacaoEntregadorId.class)
 public class NotificacaoEntregador {
 
     @Id
@@ -33,25 +33,5 @@ public class NotificacaoEntregador {
     private Notificacao notificacao;
 
     // Classe auxiliar para a Chave Composta exigida pelo JPA
-    @Data
-    @AllArgsConstructor
-    @NoArgsConstructor
-    public static class NotificacaoEntregadorId implements Serializable {
-        private Long idEntregador;
-        private Long idNotificacao;
 
-        @Override
-        public boolean equals(Object o) {
-            if (this == o) return true;
-            if (o == null || getClass() != o.getClass()) return false;
-            NotificacaoEntregadorId that = (NotificacaoEntregadorId) o;
-            return Objects.equals(idEntregador, that.idEntregador) &&
-                    Objects.equals(idNotificacao, that.idNotificacao);
-        }
-
-        @Override
-        public int hashCode() {
-            return Objects.hash(idEntregador, idNotificacao);
-        }
-    }
 }

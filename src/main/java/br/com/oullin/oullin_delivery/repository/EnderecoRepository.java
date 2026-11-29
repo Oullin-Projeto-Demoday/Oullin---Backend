@@ -12,7 +12,12 @@ import java.util.Optional;
 @Repository
 public interface EnderecoRepository extends JpaRepository<Endereco, Long> {
 
-    Optional<Endereco> findByCep(String cep);
+    List<Endereco> findByCep(String cep);
+
+    // Um CEP pode ter vários endereços; número + CEP identifica um endereço específico
+    Optional<Endereco> findFirstByCepAndNumero(String cep, String numero);
+
+    boolean existsByCepAndNumero(String cep, String numero);
 
     List<Endereco> findByCidade(String cidade);
 
@@ -20,11 +25,11 @@ public interface EnderecoRepository extends JpaRepository<Endereco, Long> {
 
     List<Endereco> findByBairro(String bairro);
 
-    Optional<Endereco> findByComplementos(String complementos);
+    List<Endereco> findByComplementos(String complementos);
 
-    Optional<Endereco> findByNumero(String numero);
+    List<Endereco> findByNumero(String numero);
 
-    List<Endereco> findByEstado_IdEstado(Long idEstado);
+    List<Endereco> findByEstado(String estado);
 
     @Query("SELECT e FROM Endereco e WHERE e.cidade = :cidade")
     List<Endereco> buscarPorCidadeCustomizada(@Param("cidade") String cidade);

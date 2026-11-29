@@ -6,6 +6,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 
 @Data
@@ -26,8 +27,16 @@ public class Pratos {
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal preco;
 
+    @Lob
+    @Column(name = "foto", nullable = true)
+    private byte[] foto;
+
+
     @Column(name = "tempo_medio_preparo_minuto", nullable = false)
     private Integer tempoMedioPreparoMinuto;
+
+    @Column(length = 200)
+    private String tipo;
 
     // Relação N:1 com Restaurantes
     @ManyToOne
@@ -41,5 +50,14 @@ public class Pratos {
             joinColumns = @JoinColumn(name = "fk_prato"),
             inverseJoinColumns = @JoinColumn(name = "fk_ingrediente")
     )
-    private List<Ingrediente> ingredientes;
+    private List<Ingrediente> ingredientes = new ArrayList<>();
+
+    // Relação N:N com Utensílios (Tabela Prato_Utensilio)
+    @ManyToMany
+    @JoinTable(
+            name = "Prato_Utensilio",
+            joinColumns = @JoinColumn(name = "fk_prato"),
+            inverseJoinColumns = @JoinColumn(name = "fk_utensilio")
+    )
+    private List<Utensilios> utensilios = new ArrayList<>();
 }

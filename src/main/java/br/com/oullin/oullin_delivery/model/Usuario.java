@@ -1,9 +1,11 @@
 package br.com.oullin.oullin_delivery.model;
 
 import jakarta.persistence.*;
-import lombok.Data;
-import lombok.NoArgsConstructor;
 import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.NoArgsConstructor;
+import lombok.ToString;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -19,6 +21,7 @@ public class Usuario {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id_usuario")
     private Long idUsuario;
 
     @Column(nullable = false, length = 100)
@@ -27,7 +30,11 @@ public class Usuario {
     @Column(nullable = false, length = 255)
     private String sobrenome;
 
-    @Column(nullable = false)
+    @Lob
+    @Column(name = "foto", nullable = true)
+    private byte[] foto;
+
+    @Column(name = "data_nascimento", nullable = false)
     private LocalDate dataNascimento;
 
     @Column(nullable = false, length = 11, unique = true)
@@ -39,26 +46,45 @@ public class Usuario {
     @Column(nullable = false, unique = true, length = 255)
     private String email;
 
+    @Column(nullable = false)
+    private boolean ativo;
+
     @Column(name = "provider_id", unique = true, length = 100)
     private String providerId;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "provedorLogin", nullable = false)
+    @Column(name = "provedor_login", nullable = false)
     private ProvedorLogin provedorLogin = ProvedorLogin.Local;
 
-    @Column(nullable = false)
+    @Column(name = "data_cadastro", nullable = false)
     private LocalDateTime dataCadastroUsuario;
 
-    @Column(nullable = false)
+    @Column(nullable = false, columnDefinition = "TEXT")
     private String senha;
 
+    // --- RELACIONAMENTO 1:1 COM PERFIL ALIMENTAR ---
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    @OneToOne(mappedBy = "usuario", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    private PerfilAlimentar perfilAlimentar;
+
+    // --- RELACIONAMENTO N:N COM ENDEREÇOS ---
     @ManyToMany
     @JoinTable(
-            name = "usuario_endereco",
-            joinColumns = @JoinColumn(name = "fk_Usuario_id_usuario"),     // FK que aponta para o usuári
-            inverseJoinColumns = @JoinColumn(name = "fk_Endereco_id_endereco") // FK que aponta para o endereço
+            name = "Usuario_Endereco",
+            joinColumns = @JoinColumn(name = "fk_Usuario_id_usuario"),
+            inverseJoinColumns = @JoinColumn(name = "fk_Endereco_id_endereco")
     )
     private List<Endereco> enderecos = new ArrayList<>();
+
+    // --- RELACIONAMENTO N:N COM RESTRIÇÕES ALIMENTARES ---
+    @ManyToMany
+    @JoinTable(
+            name = "Usuario_Restricao_Alimentar",
+            joinColumns = @JoinColumn(name = "fk_Usuario_id_usuario"),
+            inverseJoinColumns = @JoinColumn(name = "fk_Restricao_Alimentar_id_restricao_alimentar")
+    )
+    private List<RestricaoAlimentar> restricoesAlimentares = new ArrayList<>();
 
     public enum ProvedorLogin {
         Local, Google, Facebook

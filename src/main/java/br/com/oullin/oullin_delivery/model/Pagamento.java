@@ -6,6 +6,7 @@ import lombok.NoArgsConstructor;
 import lombok.AllArgsConstructor;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 
 @Data
@@ -20,15 +21,15 @@ public class Pagamento {
     @Column(name = "id_pagamento")
     private Long idPagamento;
 
-    @Column(nullable = false)
+    @Column(name = "valor_pago", nullable = false, precision = 10, scale = 2)
     private BigDecimal valorPago;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
+    @Column(name = "metodo_pagamento", nullable = false)
     private MetodoPagamento metodo;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
+    @Column(name = "status_pagamento", nullable = false)
     private StatusPagamento status = StatusPagamento.PROCESSANDO;
 
     @Column(length = 50)
@@ -45,9 +46,16 @@ public class Pagamento {
     @JoinColumn(name = "fk_Usuario_id_usuario", nullable = false)
     private Usuario usuario;
 
+    // Relação com o Pedido pago
+    @ManyToOne
+    @JoinColumn(name = "fk_Pedido_id_pedido")
+    private Pedido pedido;
+
     // Relação inversa com a tabela associativa de Restaurantes
+    @lombok.ToString.Exclude
+    @lombok.EqualsAndHashCode.Exclude
     @OneToMany(mappedBy = "pagamento", cascade = CascadeType.ALL)
-    private List<RestaurantesPagamento> restaurantesPagamentos;
+    private List<RestaurantesPagamento> restaurantesPagamentos = new ArrayList<>();
 
     public enum MetodoPagamento {
         PIX,

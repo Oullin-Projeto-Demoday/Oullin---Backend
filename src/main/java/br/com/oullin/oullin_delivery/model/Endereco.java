@@ -14,6 +14,7 @@ public class Endereco {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id_endereco")
     private Long idEndereco;
 
     @Column(nullable = false, length = 100)
@@ -25,7 +26,7 @@ public class Endereco {
     @Column(nullable = false, length = 100)
     private String bairro;
 
-    @Column(nullable = true, length = 255)
+    @Column(nullable = false, length = 255)
     private String logradouro;
 
     @Column(nullable = false, length = 20)
@@ -36,5 +37,14 @@ public class Endereco {
 
     @Column(nullable = true, length = 255)
     private String complementos;
+
+    @Column(nullable = true, length = 50)
+    private String apelido;
+
+    @Column(nullable = true)
+    private Double latitude;
+
+    @Column(nullable = true)
+    private Double longitude;
 
 }

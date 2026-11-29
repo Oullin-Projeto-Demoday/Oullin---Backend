@@ -17,6 +17,7 @@ public class Entregador {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id_entregador")
     private Long idEntregador;
 
     @Column(nullable = false, length = 100)
@@ -24,6 +25,11 @@ public class Entregador {
 
     @Column(nullable = false, length = 200)
     private String sobrenome;
+
+    @Lob
+    @Column(name = "foto", nullable = true)
+    private byte[] foto;
+
 
     @Column(nullable = false, length = 11, unique = true)
     private String cpf;
@@ -33,6 +39,9 @@ public class Entregador {
 
     @Column(nullable = true) // Conforme o DDL onde data_cadastro aceita null
     private LocalDateTime dataCadastro;
+
+    @Column(nullable = false)
+    private boolean ativo;
 
     @ManyToOne
     @JoinColumn(name = "fk_Endereco_id_endereco", nullable = false)

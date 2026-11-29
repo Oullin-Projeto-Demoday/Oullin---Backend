@@ -3,8 +3,11 @@ package br.com.oullin.oullin_delivery.model;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
+import lombok.ToString;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Data
@@ -23,15 +26,19 @@ public class Ingrediente {
     private String nome;
 
     // Relação N:N com RestricaoAlimentar (Tabela Ingrediente_Restricao)
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
     @ManyToMany
     @JoinTable(
             name = "Ingrediente_Restricao",
             joinColumns = @JoinColumn(name = "fk_ingrediente"),
             inverseJoinColumns = @JoinColumn(name = "fk_restricao")
     )
-    private List<RestricaoAlimentar> restricoesAlimentares;
+    private List<RestricaoAlimentar> restricoesAlimentares = new ArrayList<>();
 
     // Relação N:N com Pratos (Tabela Prato_Ingrediente)
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
     @ManyToMany(mappedBy = "ingredientes")
-    private List<Pratos> pratos;
+    private List<Pratos> pratos = new ArrayList<>();
 }

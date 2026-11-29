@@ -17,22 +17,23 @@ import java.time.LocalDateTime;
 public class Pedido {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id_pedido")
     private Long idPedido;
 
-    @Column(nullable = false)
+    @Column(name = "valor_total", nullable = false, precision = 10, scale = 2)
     private BigDecimal valorTotal;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
+    @Column(name = "status_pedido", nullable = false)
     private StatusPedido status;
 
-    @Column(nullable = false)
+    @Column(name = "sub_total", nullable = false, precision = 10, scale = 2)
     private BigDecimal subTotal;
 
-    @Column(nullable = false)
+    @Column(name = "valor_entrega", nullable = false, precision = 10, scale = 2)
     private BigDecimal valorEntrega;
 
-    @Column(nullable = false)
+    @Column(name = "valor_desconto", nullable = false, precision = 10, scale = 2)
     private BigDecimal valorDesconto;
 
     private LocalDateTime criadoEm;
@@ -47,15 +48,26 @@ public class Pedido {
 
     @ManyToOne
     @JoinColumn(name = "fk_Usuario_id_usuario", nullable = false)
-    private Usuario usuarioId;
+    private Usuario usuario;
 
     @ManyToOne
     @JoinColumn(name = "fk_restaurante", nullable = false)
     private Restaurantes restaurante;
 
+    @ManyToOne
+    @JoinColumn(name = "fk_Endereco_id_endereco")
+    private Endereco enderecoEntrega;
+
+    @ManyToOne
+    @JoinColumn(name = "fk_Entregador_id_entregador")
+    private Entregador entregador;
+
+    @Column(length = 500)
+    private String observacao;
+
     public enum StatusPedido{
         CRIADO,
-        PAGAMENTOA_PROVADO,
+        PAGAMENTO_APROVADO,
         PREPARANDO,
         EM_ROTA,
         ENTREGUE,

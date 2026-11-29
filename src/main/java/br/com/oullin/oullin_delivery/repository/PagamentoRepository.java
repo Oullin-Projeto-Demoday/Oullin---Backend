@@ -10,25 +10,26 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
-enum MetodoPagamento {
-    PIX, CARTAO_CREDITO, CARTAO_DEBITO, CARTEIRA_DIGITAL, VOUCHER
-}
-
-enum StatusPagamento {
-    PROCESSANDO, APROVADO, RECUSADO, ESTORNADO, CHARGEBACK
-}
-
 @Repository
 public interface PagamentoRepository extends JpaRepository<Pagamento, Long> {
 
     List<Pagamento> findByUsuario_IdUsuario(Long idUsuario);
 
-    List<Pagamento> findByStatusPagamento(StatusPagamento statusPagamento);
+    List<Pagamento> findByStatus(Pagamento.StatusPagamento status);
 
     Optional<Pagamento> findByTransacaoGatewayId(String transacaoGatewayId);
 
-    List<Pagamento> findByUsuario_IdUsuarioAndMetodoPagamento(Long idUsuario, MetodoPagamento metodoPagamento);
+    List<Pagamento> findByUsuario_IdUsuarioAndMetodo(Long idUsuario, Pagamento.MetodoPagamento metodo);
 
-    @Query("SELECT SUM(p.valorPago) FROM Pagamento p WHERE p.usuario.idUsuario = :idUsuario AND p.statusPagamento = 'APROVADO'")
-    BigDecimal somarValorGastoAprovadoPorUsuario(@Param("idUsuario") Long idUsuario);
+    Optional<Pagamento> findFirstByPedido_IdPedidoOrderByIdPagamentoDesc(Long idPedido);
+
+    List<Pagamento> findByPedido_IdPedido(Long idPedido);
+
+    @Query("SELECT SUM(p.valorPago) FROM Pagamento p WHERE p.usuario.idUsuario = :idUsuario AND p.status = :status")
+    BigDecimal somarValorGastoPorUsuarioEStatus(@Param("idUsuario") Long idUsuario,
+                                                @Param("status") Pagamento.StatusPagamento status);
+
+    default BigDecimal somarValorGastoAprovadoPorUsuario(Long idUsuario) {
+        return somarValorGastoPorUsuarioEStatus(idUsuario, Pagamento.StatusPagamento.APROVADO);
+    }
 }
