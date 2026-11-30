@@ -3,12 +3,14 @@ package br.com.oullin.oullin_delivery.controller;
 import br.com.oullin.oullin_delivery.DTO.request.PratoRequestDTO;
 import br.com.oullin.oullin_delivery.DTO.response.PratoResponseDTO;
 import br.com.oullin.oullin_delivery.service.PratosService;
+import br.com.oullin.oullin_delivery.security.UsuarioAtual;
 import br.com.oullin.oullin_delivery.util.ImagemUtil;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -37,19 +39,35 @@ public class PratosController {
             @RequestParam(required = false) String restricao,
             @RequestParam(required = false) String ingrediente,
             @RequestParam(required = false) String utensilio,
-            @RequestParam(required = false) String q) {
+            @RequestParam(required = false) String q,
+            @RequestParam(required = false) Long idUsuario,
+            Authentication authentication) {
 
-        return pratosService.listar(idRestaurante, restricao, ingrediente, utensilio, q);
+        if (idUsuario != null) {
+            UsuarioAtual.validarAcesso(idUsuario, authentication);
+        }
+
+        return pratosService.listar(idRestaurante, restricao, ingrediente, utensilio, q, idUsuario);
     }
 
     @GetMapping("/pratos/{idPrato}")
-    public PratoResponseDTO buscar(@PathVariable Long idPrato) {
-        return pratosService.buscarPorId(idPrato);
+    public PratoResponseDTO buscar(@PathVariable Long idPrato,
+                                   @RequestParam(required = false) Long idUsuario,
+                                   Authentication authentication) {
+        if (idUsuario != null) {
+            UsuarioAtual.validarAcesso(idUsuario, authentication);
+        }
+        return pratosService.buscarPorId(idPrato, idUsuario);
     }
 
     @GetMapping("/restaurantes/{idRestaurante}/pratos")
-    public List<PratoResponseDTO> cardapio(@PathVariable Long idRestaurante) {
-        return pratosService.listar(idRestaurante, null, null, null, null);
+    public List<PratoResponseDTO> cardapio(@PathVariable Long idRestaurante,
+                                           @RequestParam(required = false) Long idUsuario,
+                                           Authentication authentication) {
+        if (idUsuario != null) {
+            UsuarioAtual.validarAcesso(idUsuario, authentication);
+        }
+        return pratosService.listar(idRestaurante, null, null, null, null, idUsuario);
     }
 
     @PostMapping("/restaurantes/{idRestaurante}/pratos")

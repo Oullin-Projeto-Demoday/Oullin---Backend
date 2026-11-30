@@ -13,6 +13,7 @@ import br.com.oullin.oullin_delivery.repository.IngredienteRepository;
 import br.com.oullin.oullin_delivery.repository.PratosRepository;
 import br.com.oullin.oullin_delivery.repository.RestauranteRepository;
 import br.com.oullin.oullin_delivery.repository.UtensiliosRepository;
+import br.com.oullin.oullin_delivery.repository.UsuarioRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -20,6 +21,8 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 public class PratosService {
@@ -30,15 +33,18 @@ public class PratosService {
     private final RestauranteRepository restauranteRepository;
     private final IngredienteRepository ingredienteRepository;
     private final UtensiliosRepository utensiliosRepository;
+    private final UsuarioRepository usuarioRepository;
 
     public PratosService(PratosRepository pratosRepository,
                          RestauranteRepository restauranteRepository,
                          IngredienteRepository ingredienteRepository,
-                         UtensiliosRepository utensiliosRepository) {
+                         UtensiliosRepository utensiliosRepository,
+                         UsuarioRepository usuarioRepository) {
         this.pratosRepository = pratosRepository;
         this.restauranteRepository = restauranteRepository;
         this.ingredienteRepository = ingredienteRepository;
         this.utensiliosRepository = utensiliosRepository;
+        this.usuarioRepository = usuarioRepository;
     }
 
     @Transactional(readOnly = true)
@@ -46,7 +52,16 @@ public class PratosService {
                                          String restricao,
                                          String ingrediente,
                                          String utensilio,
-                                         String q) {
+                                         String q,
+                                         Long idUsuario) {
+
+        var usuario = idUsuario == null ? null : usuarioRepository.findById(idUsuario)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Usuário não encontrado: " + idUsuario));
+        Set<Long> restricoesUsuario = usuario == null
+                ? Set.of()
+                : usuario.getRestricoesAlimentares().stream()
+                        .map(r -> r.getIdRestricao())
+                        .collect(Collectors.toSet());
 
         List<Pratos> pratos;
 
@@ -71,13 +86,36 @@ public class PratosService {
                 .filter(prato -> q == null || q.isBlank()
                         || (prato.getNome() != null
                         && prato.getNome().toLowerCase().contains(q.trim().toLowerCase())))
+                .filter(prato -> idUsuario == null || pratoSeguroParaUsuario(prato, restricoesUsuario))
                 .map(ResponseMapper::prato)
                 .toList();
     }
 
+    private boolean pratoSeguroParaUsuario(Pratos prato, Set<Long> restricoesUsuario) {
+        if (restricoesUsuario == null || restricoesUsuario.isEmpty()) {
+            return true;
+        }
+
+        return prato.getIngredientes().stream()
+                .filter(ingrediente -> ingrediente.getRestricoesAlimentares() != null)
+                .flatMap(ingrediente -> ingrediente.getRestricoesAlimentares().stream())
+                .noneMatch(restricao -> restricoesUsuario.contains(restricao.getIdRestricao()));
+    }
+
     @Transactional(readOnly = true)
-    public PratoResponseDTO buscarPorId(Long idPrato) {
-        return ResponseMapper.prato(buscarEntidade(idPrato));
+    public PratoResponseDTO buscarPorId(Long idPrato, Long idUsuario) {
+        Pratos prato = buscarEntidade(idPrato);
+        if (idUsuario != null) {
+            var usuario = usuarioRepository.findById(idUsuario)
+                    .orElseThrow(() -> new RecursoNaoEncontradoException("Usuário não encontrado: " + idUsuario));
+            Set<Long> restricoesUsuario = usuario.getRestricoesAlimentares().stream()
+                    .map(restricao -> restricao.getIdRestricao())
+                    .collect(Collectors.toSet());
+            if (!pratoSeguroParaUsuario(prato, restricoesUsuario)) {
+                throw new RecursoNaoEncontradoException("Prato não encontrado");
+            }
+        }
+        return ResponseMapper.prato(prato);
     }
 
     @Transactional(readOnly = true)

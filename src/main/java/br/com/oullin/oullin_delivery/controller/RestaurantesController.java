@@ -6,6 +6,7 @@ import br.com.oullin.oullin_delivery.DTO.response.PaginaResponseDTO;
 import br.com.oullin.oullin_delivery.DTO.response.RestauranteResponseDTO;
 import br.com.oullin.oullin_delivery.DTO.response.RestauranteResumoDTO;
 import br.com.oullin.oullin_delivery.service.RestaurantesService;
+import br.com.oullin.oullin_delivery.security.UsuarioAtual;
 import br.com.oullin.oullin_delivery.util.ImagemUtil;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.PageRequest;
@@ -15,6 +16,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -39,16 +41,22 @@ public class RestaurantesController {
     public PaginaResponseDTO<RestauranteResumoDTO> listar(
             @RequestParam(required = false) String q,
             @RequestParam(required = false) String status,
+            @RequestParam(required = false) Long idUsuario,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size,
-            @RequestParam(defaultValue = "nomeFantasia") String sort) {
+            @RequestParam(defaultValue = "nomeFantasia") String sort,
+            Authentication authentication) {
+
+        if (idUsuario != null) {
+            UsuarioAtual.validarAcesso(idUsuario, authentication);
+        }
 
         Pageable pageable = PageRequest.of(
                 Math.max(page, 0),
                 Math.min(Math.max(size, 1), 100),
                 Sort.by(sort).ascending());
 
-        return restaurantesService.listar(q, status, pageable);
+        return restaurantesService.listar(q, status, idUsuario, pageable);
     }
 
     @GetMapping("/restaurantes/{idRestaurante}")

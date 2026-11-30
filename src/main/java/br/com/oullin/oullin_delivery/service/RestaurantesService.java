@@ -15,6 +15,7 @@ import br.com.oullin.oullin_delivery.repository.EnderecoRepository;
 import br.com.oullin.oullin_delivery.repository.PagamentoRepository;
 import br.com.oullin.oullin_delivery.repository.RestauranteRepository;
 import br.com.oullin.oullin_delivery.repository.RestaurantesPagamentoRepository;
+import br.com.oullin.oullin_delivery.repository.UsuarioRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -36,34 +37,34 @@ public class RestaurantesService {
     private final EnderecoRepository enderecoRepository;
     private final PagamentoRepository pagamentoRepository;
     private final RestaurantesPagamentoRepository restaurantesPagamentoRepository;
+    private final UsuarioRepository usuarioRepository;
 
     public RestaurantesService(RestauranteRepository restauranteRepository,
                                EnderecoRepository enderecoRepository,
                                PagamentoRepository pagamentoRepository,
-                               RestaurantesPagamentoRepository restaurantesPagamentoRepository) {
+                               RestaurantesPagamentoRepository restaurantesPagamentoRepository,
+                               UsuarioRepository usuarioRepository) {
         this.restauranteRepository = restauranteRepository;
         this.enderecoRepository = enderecoRepository;
         this.pagamentoRepository = pagamentoRepository;
         this.restaurantesPagamentoRepository = restaurantesPagamentoRepository;
+        this.usuarioRepository = usuarioRepository;
     }
 
     @Transactional(readOnly = true)
-    public PaginaResponseDTO<RestauranteResumoDTO> listar(String q, String status, Pageable pageable) {
-        boolean temBusca = q != null && !q.isBlank();
-        boolean temStatus = status != null && !status.isBlank();
-
-        Page<Restaurantes> pagina;
-        if (temStatus) {
-            Restaurantes.StatusOperacionais statusResolvido = resolverStatus(status);
-            pagina = temBusca
-                    ? restauranteRepository.findByAtivoTrueAndStatusAndNomeFantasiaContainingIgnoreCase(
-                            statusResolvido, q.trim(), pageable)
-                    : restauranteRepository.findByAtivoTrueAndStatus(statusResolvido, pageable);
-        } else {
-            pagina = temBusca
-                    ? restauranteRepository.findByAtivoTrueAndNomeFantasiaContainingIgnoreCase(q.trim(), pageable)
-                    : restauranteRepository.findByAtivoTrue(pageable);
+    public PaginaResponseDTO<RestauranteResumoDTO> listar(String q, String status, Long idUsuario, Pageable pageable) {
+        if (idUsuario != null && !usuarioRepository.existsById(idUsuario)) {
+            throw new RecursoNaoEncontradoException("Usuário não encontrado: " + idUsuario);
         }
+
+        Restaurantes.StatusOperacionais statusResolvido = status == null || status.isBlank()
+                ? null
+                : resolverStatus(status);
+        Page<Restaurantes> pagina = restauranteRepository.buscarComFiltros(
+                idUsuario,
+                statusResolvido,
+                q == null || q.isBlank() ? null : q.trim(),
+                pageable);
 
         return PaginaResponseDTO.de(pagina, ResponseMapper::restauranteResumo);
     }

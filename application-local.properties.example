@@ -1,0 +1,4 @@
+# Copie este arquivo para application-local.properties e preencha com as credenciais do Supabase.
+# O application-local.properties e ignorado pelo Git.
+spring.datasource.username=postgres.SEU_PROJECT_REF
+spring.datasource.password=SUA_SENHA
